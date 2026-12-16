@@ -6,6 +6,7 @@ namespace Hn\McpServer\Tests\Functional\MCP\Tool;
 
 use Hn\McpServer\MCP\Tool\Record\ReadTableTool;
 use Hn\McpServer\MCP\Tool\Record\WriteTableTool;
+use Hn\McpServer\Tests\Functional\SiteCache;
 use Hn\McpServer\Tests\Functional\Traits\RestrictedEditorTrait;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Symfony\Component\Yaml\Yaml;
@@ -184,5 +185,6 @@ class RestrictedEditorTranslationTest extends FunctionalTestCase
         $configPath = $this->instancePath . '/typo3conf/sites/test-site';
         GeneralUtility::mkdir_deep($configPath);
         GeneralUtility::writeFile($configPath . '/config.yaml', Yaml::dump($configuration, 99, 2), true);
+        SiteCache::flush();
     }
 }

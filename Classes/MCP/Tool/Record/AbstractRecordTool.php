@@ -226,10 +226,12 @@ abstract class AbstractRecordTool extends AbstractTool
      */
     protected function getOverlayTranslationUid(array $overlaidRow): ?int
     {
-        if (!isset($overlaidRow['_LOCALIZED_UID'])) {
+        // TYPO3 12 uses a key of its own for pages.
+        $localizedUid = $overlaidRow['_LOCALIZED_UID'] ?? $overlaidRow['_PAGES_OVERLAY_UID'] ?? null;
+        if ($localizedUid === null) {
             return null;
         }
-        return (int)($overlaidRow['t3ver_oid'] ?? 0) ?: (int)$overlaidRow['_LOCALIZED_UID'];
+        return (int)($overlaidRow['t3ver_oid'] ?? 0) ?: (int)$localizedUid;
     }
 
 }

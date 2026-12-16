@@ -16,7 +16,7 @@ use TYPO3\CMS\Core\Utility\GeneralUtility;
  */
 class LanguageService implements SingletonInterface
 {
-    protected SiteFinder $siteFinder;
+    protected ?SiteFinder $siteFinder = null;
     
     /**
      * Cached mapping of ISO codes to language UIDs
@@ -40,9 +40,12 @@ class LanguageService implements SingletonInterface
      */
     protected bool $initialized = false;
 
-    public function __construct()
+    /**
+     * Created on first use, because TYPO3 12 reads all sites in its constructor.
+     */
+    protected function getSiteFinder(): SiteFinder
     {
-        $this->siteFinder = GeneralUtility::makeInstance(SiteFinder::class);
+        return $this->siteFinder ??= GeneralUtility::makeInstance(SiteFinder::class);
     }
 
     /**
@@ -54,7 +57,7 @@ class LanguageService implements SingletonInterface
             return;
         }
 
-        $sites = $this->siteFinder->getAllSites();
+        $sites = $this->getSiteFinder()->getAllSites();
         
         foreach ($sites as $site) {
             $languages = $site->getAllLanguages();
@@ -216,7 +219,7 @@ class LanguageService implements SingletonInterface
     public function getLanguagesForPage(int $pageId): array
     {
         try {
-            $site = $this->siteFinder->getSiteByPageId($pageId);
+            $site = $this->getSiteFinder()->getSiteByPageId($pageId);
             $languages = [];
             
             foreach ($site->getAllLanguages() as $language) {
@@ -251,7 +254,7 @@ class LanguageService implements SingletonInterface
         $languages = [];
         $seen = [];
         
-        foreach ($this->siteFinder->getAllSites() as $site) {
+        foreach ($this->getSiteFinder()->getAllSites() as $site) {
             foreach ($site->getAllLanguages() as $language) {
                 $uid = $language->getLanguageId();
                 

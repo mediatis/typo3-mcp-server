@@ -91,6 +91,19 @@ class NewRecordInitializer
             }
         }
 
+        // Extensions may only declare what their provider depends on and not that it runs
+        // before DatabaseRowDateTimeFields (news does so up to version 13).
+        $neededByCore = array_keys($needed);
+        foreach ($providers as $providerClassName => $providerConfig) {
+            $dependencies = $providerConfig['depends'] ?? [];
+            if (!str_starts_with($providerClassName, 'TYPO3\\CMS\\')
+                && $dependencies !== []
+                && array_diff($dependencies, $neededByCore) === []
+            ) {
+                $needed[$providerClassName] = true;
+            }
+        }
+
         foreach (array_keys($providers) as $providerClassName) {
             if (!isset($needed[$providerClassName])) {
                 $providers[$providerClassName]['disabled'] = true;

@@ -56,7 +56,8 @@ abstract class AbstractFunctionalTest extends FunctionalTestCase
     {
         $this->context = GeneralUtility::makeInstance(Context::class);
         $this->connectionPool = GeneralUtility::makeInstance(ConnectionPool::class);
-        $this->languageService = GeneralUtility::makeInstance(LanguageService::class);
+        // Not the shared one: it would keep the sites of before the test
+        $this->languageService = new LanguageService();
     }
     
     /**

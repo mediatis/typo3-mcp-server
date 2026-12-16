@@ -12,6 +12,7 @@ use Hn\McpServer\MCP\Tool\Record\WriteTableTool;
 use Hn\McpServer\Service\LanguageService;
 use Hn\McpServer\Service\SiteInformationService;
 use Hn\McpServer\Tests\Functional\AbstractFunctionalTest;
+use Hn\McpServer\Tests\Functional\SiteCache;
 use Symfony\Component\Yaml\Yaml;
 use TYPO3\CMS\Core\Cache\CacheManager;
 use TYPO3\CMS\Core\Database\ConnectionPool;
@@ -396,6 +397,7 @@ class HeadlessRecordUrlTest extends AbstractFunctionalTest
             'routes' => [],
             'errorHandling' => [],
         ], 99, 2), true);
+        SiteCache::flush();
         GeneralUtility::makeInstance(CacheManager::class)->getCache('core')->flush();
     }
 
@@ -464,5 +466,6 @@ class HeadlessRecordUrlTest extends AbstractFunctionalTest
         }
         // Site settings are cached in the core cache, which survives between tests
         GeneralUtility::makeInstance(CacheManager::class)->getCache('core')->flush();
+        SiteCache::flush();
     }
 }

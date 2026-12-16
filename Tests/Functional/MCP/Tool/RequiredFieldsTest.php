@@ -9,6 +9,7 @@ use Hn\McpServer\MCP\Tool\Record\WriteTableTool;
 use Hn\McpServer\Service\DisplayConditionService;
 use Hn\McpServer\Tests\Functional\Fixtures\ExistingRecordOnlyItems;
 use Hn\McpServer\Tests\Functional\AbstractFunctionalTest;
+use Hn\McpServer\Tests\Functional\SiteCache;
 use TYPO3\CMS\Backend\Utility\BackendUtility;
 use TYPO3\CMS\Core\Core\Environment;
 use TYPO3\CMS\Core\Information\Typo3Version;
@@ -1115,5 +1116,6 @@ class RequiredFieldsTest extends AbstractFunctionalTest
             '    locale: de_DE.UTF-8',
             '',
         ]));
+        SiteCache::flush();
     }
 }

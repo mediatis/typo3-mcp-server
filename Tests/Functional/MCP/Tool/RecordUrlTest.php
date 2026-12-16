@@ -12,6 +12,7 @@ use Hn\McpServer\MCP\Tool\Record\WriteTableTool;
 use Hn\McpServer\Service\LanguageService;
 use Hn\McpServer\Service\SiteInformationService;
 use Hn\McpServer\Tests\Functional\AbstractFunctionalTest;
+use Hn\McpServer\Tests\Functional\SiteCache;
 use Mcp\Types\CallToolResult;
 use Symfony\Component\Yaml\Yaml;
 use TYPO3\CMS\Core\Utility\GeneralUtility;
@@ -135,7 +136,11 @@ class RecordUrlTest extends AbstractFunctionalTest
     public function testPreviewTokenNearItsExpiryIsReplaced(): void
     {
         $first = $this->write(['action' => 'update', 'table' => self::NEWS_TABLE, 'uid' => 1, 'data' => ['title' => 'One']]);
-        $this->getConnectionForTable('sys_preview')->update('sys_preview', ['endtime' => time() + 3600], []);
+        $this->getConnectionForTable('sys_preview')->update(
+            'sys_preview',
+            ['endtime' => time() + 3600],
+            ['keyword' => $this->extractToken($first['preview_url'])]
+        );
 
         $record = $this->readRecord(self::NEWS_TABLE, 1);
 
@@ -145,7 +150,7 @@ class RecordUrlTest extends AbstractFunctionalTest
 
     public function testWorkspaceLifetimeIsUsedForNewTokens(): void
     {
-        $this->getConnectionForTable('sys_workspace')->update('sys_workspace', ['previewlink_lifetime' => 5], []);
+        $this->getConnectionForTable('sys_workspace')->update('sys_workspace', ['previewlink_lifetime' => 5], ['deleted' => 0]);
 
         $this->write(['action' => 'update', 'table' => self::NEWS_TABLE, 'uid' => 1, 'data' => ['title' => 'One']]);
 
@@ -417,5 +422,6 @@ class RecordUrlTest extends AbstractFunctionalTest
             'routes' => [],
             'errorHandling' => [],
         ], 99, 2), true);
+        SiteCache::flush();
     }
 }

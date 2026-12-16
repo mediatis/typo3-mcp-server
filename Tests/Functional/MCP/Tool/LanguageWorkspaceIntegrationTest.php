@@ -7,6 +7,7 @@ namespace Hn\McpServer\Tests\Functional\MCP\Tool;
 use Hn\McpServer\MCP\Tool\Record\WriteTableTool;
 use Hn\McpServer\MCP\Tool\Record\ReadTableTool;
 use Hn\McpServer\Service\WorkspaceContextService;
+use Hn\McpServer\Tests\Functional\SiteCache;
 use Symfony\Component\Yaml\Yaml;
 use TYPO3\CMS\Core\Database\ConnectionPool;
 use TYPO3\CMS\Core\Utility\GeneralUtility;
@@ -98,6 +99,7 @@ class LanguageWorkspaceIntegrationTest extends FunctionalTestCase
         
         $yamlContent = Yaml::dump($siteConfiguration, 99, 2);
         file_put_contents($siteDir . '/config.yaml', $yamlContent);
+        SiteCache::flush();
     }
     
     /**

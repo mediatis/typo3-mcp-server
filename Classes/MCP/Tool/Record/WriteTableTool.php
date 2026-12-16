@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Hn\McpServer\MCP\Tool\Record;
 
 use Doctrine\DBAL\ParameterType;
+use Hn\McpServer\Compatibility\CoreApi;
 use Hn\McpServer\Event\AfterRecordWriteEvent;
 use Hn\McpServer\Event\BeforeRecordWriteEvent;
 use Hn\McpServer\Exception\DatabaseException;
@@ -28,7 +29,6 @@ use TYPO3\CMS\Core\Utility\GeneralUtility;
 use TYPO3\CMS\Core\Database\ConnectionPool;
 use TYPO3\CMS\Core\Database\RelationHandler;
 use TYPO3\CMS\Core\Database\Query\Restriction\DeletedRestriction;
-use TYPO3\CMS\Core\Database\ReferenceIndex;
 use TYPO3\CMS\Core\Database\Query\Restriction\WorkspaceRestriction;
 
 /**
@@ -2234,7 +2234,7 @@ class WriteTableTool extends AbstractRecordTool
 
         $relationHandler = GeneralUtility::makeInstance(RelationHandler::class);
         $relationHandler->setWorkspaceId((int)($GLOBALS['BE_USER']->workspace ?? 0));
-        $relationHandler->initializeForField($table, $config, $baseRecord, is_scalar($storedValue) ? (string)$storedValue : null);
+        CoreApi::initializeRelationHandler($relationHandler, $table, $config, $baseRecord, is_scalar($storedValue) ? (string)$storedValue : null);
         $relationHandler->processDeletePlaceholder();
 
         $distinctItems = [];
@@ -2733,8 +2733,7 @@ class WriteTableTool extends AbstractRecordTool
             ->update($table, $childCounts, ['uid' => $uid]);
 
         // No public per-record API exists; this is what the referenceindex:update command uses.
-        GeneralUtility::makeInstance(ReferenceIndex::class)
-            ->updateRefIndexTable($table, $uid, false, $workspace);
+        CoreApi::updateReferenceIndex($table, $uid, $workspace);
     }
 
     /**
@@ -2867,7 +2866,8 @@ class WriteTableTool extends AbstractRecordTool
                         $childData[$matchField] = $matchValue;
                     }
 
-                    $key = 'NEW' . uniqid() . '_' . $index;
+                    // No underscore: DataHandler splits such keys into table name and uid
+                    $key = 'NEW' . uniqid() . 'n' . $index;
                 } else {
                     $key = $this->resolveToWorkspaceUid($foreignTable, $existingUid);
                 }
@@ -3347,6 +3347,12 @@ class WriteTableTool extends AbstractRecordTool
                 continue;
             }
 
+            // DataHandler treats text as "not checked", but TYPO3 12 crashes on it instead.
+            if ($fieldType === 'check' && is_string($value) && !is_numeric($value)) {
+                $data[$fieldName] = 0;
+                continue;
+            }
+
             // Handle FlexForm fields
             if ($this->isFlexFormField($table, $fieldName)) {
                 // If the value is already a string (XML), keep it as is
@@ -3426,7 +3432,8 @@ class WriteTableTool extends AbstractRecordTool
         // and the only shape TYPO3's DataStructure-aware readers (the backend
         // edit form, the plugin itself) recognize.
         $flexFormTools = GeneralUtility::makeInstance(FlexFormTools::class);
-        return $flexFormTools->flexArray2Xml($flexFormData);
+        // TYPO3 12 only writes the XML prologue if the second argument is set
+        return $flexFormTools->flexArray2Xml($flexFormData, true);
     }
 
     /**

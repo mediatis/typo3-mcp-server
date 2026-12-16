@@ -6,3 +6,9 @@ services:
 
   Hn\TestHeadlessBridge\:
     resource: '../Classes/*'
+
+  # TYPO3 12 has no AsEventListener attribute
+  Hn\TestHeadlessBridge\HeadlessRecordUrlListener:
+    tags:
+      - name: event.listener
+        identifier: test-headless-bridge/record-url

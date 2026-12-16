@@ -93,7 +93,7 @@ visitors use the `frontendBase`. mcp_server contains no headless code:
   backend requests (the view button). The MCP endpoint publishes its request as a backend
   request, so `frontend_url` and `preview_url` point at the frontend without any setup.
   The deprecated stdio command has no request, its URLs stay on the site base.
-- **TYPO3 13 / EXT:headless 4:** the router dispatches no event, and headless only hooks
+- **TYPO3 12 and 13 / EXT:headless 4:** the router dispatches no event, and headless only hooks
   the backend view button in the live workspace. `RecordUrlService` dispatches
   `AfterRecordUrlGeneratedEvent` for every URL (before the preview token is appended); the
   site package registers the small listener shown in the [README](../../README.md).
@@ -113,7 +113,7 @@ resolves it. This covers a `frontendBase` on another host, below a path, or per 
 and also any other listener. The hosts are listed among the domains `GetPage` advertises.
 
 EXT:headless is a `require-dev` dependency only. `HeadlessRecordUrlTest` runs against the
-real extension (5.x on TYPO3 14, 4.x on TYPO3 13 with the README listener as fixture
+real extension (5.x on TYPO3 14, 4.x on TYPO3 12 and 13 with the README listener as fixture
 extension `test_headless_bridge`).
 
 ### Preview tokens

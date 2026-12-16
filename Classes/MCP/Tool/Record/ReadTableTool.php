@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace Hn\McpServer\MCP\Tool\Record;
 
 use Doctrine\DBAL\ParameterType;
+use Hn\McpServer\Compatibility\CoreApi;
+use Hn\McpServer\Compatibility\VersionState;
 use Hn\McpServer\Event\AfterRecordReadEvent;
 use Hn\McpServer\Event\BeforeRecordReadEvent;
 use Hn\McpServer\Exception\DatabaseException;
@@ -25,7 +27,6 @@ use Hn\McpServer\Service\LanguageService;
 use TYPO3\CMS\Backend\Utility\BackendUtility;
 use TYPO3\CMS\Core\Service\FlexFormService;
 use TYPO3\CMS\Core\Utility\GeneralUtility;
-use TYPO3\CMS\Core\Versioning\VersionState;
 
 /**
  * Tool for reading records from TYPO3 tables
@@ -986,7 +987,7 @@ class ReadTableTool extends AbstractRecordTool
 
             $relationHandler = GeneralUtility::makeInstance(RelationHandler::class);
             $relationHandler->setWorkspaceId($workspaceId);
-            $relationHandler->initializeForField($table, $config, $baseRecord, $currentValue);
+            CoreApi::initializeRelationHandler($relationHandler, $table, $config, $baseRecord, $currentValue);
             $relationHandler->processDeletePlaceholder();
 
             $items = [];

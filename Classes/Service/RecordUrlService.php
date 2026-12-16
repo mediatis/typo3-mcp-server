@@ -6,6 +6,7 @@ namespace Hn\McpServer\Service;
 
 use Doctrine\DBAL\ArrayParameterType;
 use Doctrine\DBAL\ParameterType;
+use Hn\McpServer\Compatibility\VersionState;
 use Hn\McpServer\Event\AfterRecordUrlGeneratedEvent;
 use Psr\EventDispatcher\EventDispatcherInterface;
 use Psr\Http\Message\UriInterface;
@@ -27,7 +28,6 @@ use TYPO3\CMS\Core\Site\Entity\SiteLanguage;
 use TYPO3\CMS\Core\Site\SiteFinder;
 use TYPO3\CMS\Core\Utility\GeneralUtility;
 use TYPO3\CMS\Core\Utility\HttpUtility;
-use TYPO3\CMS\Core\Versioning\VersionState;
 
 /**
  * Frontend URLs of records, resolved the way the backend "View" button does it.

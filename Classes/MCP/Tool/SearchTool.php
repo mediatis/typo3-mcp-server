@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace Hn\McpServer\MCP\Tool;
 
 use Doctrine\DBAL\ParameterType;
+use Hn\McpServer\Compatibility\CoreApi;
+use Hn\McpServer\Compatibility\VersionState;
 use Hn\McpServer\Event\BeforeRecordReadEvent;
 use Hn\McpServer\Exception\DatabaseException;
 use Hn\McpServer\Exception\ValidationException;
@@ -15,7 +17,6 @@ use TYPO3\CMS\Core\Database\ConnectionPool;
 use TYPO3\CMS\Core\Database\Query\Restriction\DeletedRestriction;
 use TYPO3\CMS\Core\Database\Query\Restriction\WorkspaceRestriction;
 use TYPO3\CMS\Core\Utility\GeneralUtility;
-use TYPO3\CMS\Core\Versioning\VersionState;
 use Hn\McpServer\Utility\RecordFormattingUtility;
 use Hn\McpServer\MCP\Tool\Record\AbstractRecordTool;
 use Hn\McpServer\Database\Query\Restriction\WorkspaceDeletePlaceholderRestriction;
@@ -828,7 +829,7 @@ class SearchTool extends AbstractRecordTool
                 // The limit may have cut matches: count all of them so the
                 // output can tell the client how many records were left out
                 $countQueryBuilder = clone $queryBuilder;
-                $countQueryBuilder->count('*')->resetOrderBy()->setFirstResult(0)->setMaxResults(null);
+                CoreApi::removeLimit(CoreApi::resetOrderBy($countQueryBuilder->count('*')));
                 $total = (int)$countQueryBuilder->executeQuery()->fetchOne();
             }
         } catch (\Doctrine\DBAL\Exception $e) {

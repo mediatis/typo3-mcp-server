@@ -7,6 +7,7 @@ namespace Hn\McpServer\Tests\Functional\MCP\Tool;
 use Hn\McpServer\MCP\Tool\Record\WriteTableTool;
 use TYPO3\CMS\Core\Authentication\BackendUserAuthentication;
 use TYPO3\CMS\Core\Database\ConnectionPool;
+use TYPO3\CMS\Core\Information\Typo3Version;
 use TYPO3\CMS\Core\Utility\GeneralUtility;
 use TYPO3\TestingFramework\Core\Functional\FunctionalTestCase;
 use TYPO3\CMS\Backend\Utility\BackendUtility;
@@ -421,8 +422,12 @@ class WriteTableToolErrorTest extends FunctionalTestCase
             ]
         ]);
         
-        // DataHandler should handle this, but record shouldn't be created
-        $this->assertFalse($result->isError, json_encode($result->jsonSerialize()));
+        // TYPO3 12 refuses the missing page, newer versions do not check it for admins
+        $this->assertSame(
+            (new Typo3Version())->getMajorVersion() < 13,
+            $result->isError,
+            json_encode($result->jsonSerialize())
+        );
         
         // Verify no record was created
         $queryBuilder = GeneralUtility::makeInstance(ConnectionPool::class)

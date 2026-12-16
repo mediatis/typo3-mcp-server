@@ -51,8 +51,8 @@ $page = $pageRepository->getPageOverlay($page, $languageId);
 $row = $pageRepository->getLanguageOverlay($table, $row);
 ```
 
-The uid of the translation a row was overlaid with is in `_LOCALIZED_UID` (TYPO3 13+;
-`_PAGES_OVERLAY_UID` no longer exists). The overlay also copies the translation's
+The uid of the translation a row was overlaid with is in `_LOCALIZED_UID` (TYPO3 12
+uses `_PAGES_OVERLAY_UID` for pages). The overlay also copies the translation's
 `t3ver_oid`, which maps a workspace version of the translation back to its live uid.
 
 ### Language view: which uid is shown

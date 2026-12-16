@@ -7,9 +7,9 @@ setup('authenticate as admin', async ({ page }) => {
   await page.goto(config.baseUrl + '/typo3/');
   await page.waitForLoadState('networkidle');
 
-  // TYPO3 v13 login form
+  // TYPO3 login form (v12 also labels the visibility toggle "password")
   await page.getByLabel('Username').fill(config.admin.username);
-  await page.getByLabel('Password').fill(config.admin.password);
+  await page.getByRole('textbox', { name: 'Password' }).fill(config.admin.password);
   await page.getByRole('button', { name: /log ?in/i }).click();
 
   // Wait for backend to load
