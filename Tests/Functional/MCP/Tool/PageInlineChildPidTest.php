@@ -7,6 +7,7 @@ namespace Hn\McpServer\Tests\Functional\MCP\Tool;
 use Doctrine\DBAL\ParameterType;
 use Hn\McpServer\MCP\Tool\Record\WriteTableTool;
 use Hn\McpServer\Tests\Functional\AbstractFunctionalTest;
+use Hn\McpServer\Tests\Functional\SiteCache;
 use PHPUnit\Framework\Attributes\Test;
 use Symfony\Component\Yaml\Yaml;
 use TYPO3\CMS\Core\Database\ConnectionPool;
@@ -191,5 +192,6 @@ class PageInlineChildPidTest extends AbstractFunctionalTest
         $configurationPath = $this->instancePath . '/typo3conf/sites/page-inline-child-pid';
         GeneralUtility::mkdir_deep($configurationPath);
         GeneralUtility::writeFile($configurationPath . '/config.yaml', Yaml::dump($siteConfiguration, 99, 2), true);
+        SiteCache::flush();
     }
 }

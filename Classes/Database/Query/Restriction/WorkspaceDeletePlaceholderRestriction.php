@@ -4,12 +4,12 @@ declare(strict_types=1);
 
 namespace Hn\McpServer\Database\Query\Restriction;
 
+use Hn\McpServer\Compatibility\VersionState;
 use TYPO3\CMS\Core\Database\ConnectionPool;
 use TYPO3\CMS\Core\Database\Query\Expression\CompositeExpression;
 use TYPO3\CMS\Core\Database\Query\Expression\ExpressionBuilder;
 use TYPO3\CMS\Core\Database\Query\Restriction\QueryRestrictionInterface;
 use TYPO3\CMS\Core\Utility\GeneralUtility;
-use TYPO3\CMS\Core\Versioning\VersionState;
 
 /**
  * Query restriction to exclude live records that are superseded by a version in the current

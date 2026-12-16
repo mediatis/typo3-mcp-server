@@ -7,6 +7,7 @@ namespace Hn\McpServer\Tests\Functional\MCP\Tool\EdgeCase;
 use Hn\McpServer\MCP\Tool\Record\ReadTableTool;
 use Hn\McpServer\MCP\Tool\Record\WriteTableTool;
 use Hn\McpServer\Tests\Functional\AbstractFunctionalTest;
+use Hn\McpServer\Tests\Functional\SiteCache;
 use Symfony\Component\Yaml\Yaml;
 use TYPO3\CMS\Backend\Utility\BackendUtility;
 use TYPO3\CMS\Core\Authentication\BackendUserAuthentication;
@@ -624,6 +625,7 @@ class PermissionEdgeCaseTest extends AbstractFunctionalTest
         
         $yamlContent = Yaml::dump($siteConfiguration, 99, 2);
         GeneralUtility::writeFile($configPath . '/config.yaml', $yamlContent, true);
+        SiteCache::flush();
     }
     
     /**

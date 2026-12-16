@@ -167,14 +167,14 @@ class GetFlexFormSchemaToolTest extends FunctionalTestCase
         $tool = new GetFlexFormSchemaTool();
         
         $result = $tool->execute([
-            'table' => 'sys_log',
+            'table' => 'sys_refindex',
             'field' => 'pi_flexform',
             'identifier' => 'form_formframework'
         ]);
         
         $this->assertTrue($result->isError);
         $this->assertCount(1, $result->content);
-        $this->assertStringContainsString('Cannot access table \'sys_log\': Table does not exist in TCA', $result->content[0]->text);
+        $this->assertStringContainsString('Cannot access table \'sys_refindex\': Table does not exist in TCA', $result->content[0]->text);
     }
 
     /**

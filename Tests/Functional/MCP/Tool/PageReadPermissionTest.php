@@ -58,6 +58,7 @@ class PageReadPermissionTest extends AbstractFunctionalTest
             'password' => '$argon2i$v=19$m=65536,t=16,p=1$dGVzdHNhbHQ$testpasswordhash',
             'admin' => 0,
             'usergroup' => '70',
+            'options' => 3,
             'tstamp' => time(),
             'crdate' => time(),
         ]);

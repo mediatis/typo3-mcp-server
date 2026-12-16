@@ -27,6 +27,7 @@ class NewsLinkInlineTest extends FunctionalTestCase
     protected function setUp(): void
     {
         parent::setUp();
+        $this->importCSVDataSet(__DIR__ . '/../Fixtures/pages.csv');
         $this->importCSVDataSet(__DIR__ . '/../Fixtures/be_users.csv');
         // Don't import workspace fixture - let WorkspaceContextService handle it
         $this->setUpBackendUser(1);

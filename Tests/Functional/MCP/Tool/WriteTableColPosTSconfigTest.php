@@ -11,6 +11,7 @@ use Hn\McpServer\MCP\Tool\Record\WriteTableTool;
 use Hn\McpServer\Service\LanguageService as McpLanguageService;
 use Hn\McpServer\Service\SiteInformationService;
 use Hn\McpServer\Tests\Functional\AbstractFunctionalTest;
+use Hn\McpServer\Tests\Functional\SiteCache;
 use Mcp\Types\CallToolResult;
 use TYPO3\CMS\Core\Core\Environment;
 use TYPO3\CMS\Core\Utility\GeneralUtility;
@@ -94,6 +95,7 @@ TSCONFIG;
             '    locale: en_US.UTF-8',
             '',
         ]));
+        SiteCache::flush();
 
         $this->setPageTSconfig(self::TSCONFIG);
         $this->getConnectionForTable('pages')->update(

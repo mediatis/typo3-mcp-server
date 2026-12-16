@@ -13,6 +13,7 @@ use Psr\Http\Message\ResponseInterface;
 use Psr\Http\Message\ServerRequestInterface;
 use Psr\Http\Server\RequestHandlerInterface;
 use TYPO3\CMS\Core\Context\Context;
+use TYPO3\CMS\Core\Core\Environment;
 use TYPO3\CMS\Core\Http\NormalizedParams;
 use TYPO3\CMS\Core\Http\Response;
 use TYPO3\CMS\Core\Http\ServerRequest;
@@ -160,7 +161,12 @@ class SubdirectoryRoutingTest extends AbstractFunctionalTest
             [],
             $serverParams
         );
-        $request = $request->withAttribute('normalizedParams', NormalizedParams::createFromServerParams($serverParams));
+        $request = $request->withAttribute('normalizedParams', new NormalizedParams(
+            $serverParams,
+            $GLOBALS['TYPO3_CONF_VARS']['SYS'],
+            Environment::getPublicPath() . '/index.php',
+            Environment::getPublicPath()
+        ));
         $GLOBALS['TYPO3_REQUEST'] = $request;
 
         return $request;

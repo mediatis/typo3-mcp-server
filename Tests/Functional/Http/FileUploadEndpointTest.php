@@ -7,6 +7,7 @@ namespace Hn\McpServer\Tests\Functional\Http;
 use Hn\McpServer\Http\FileUploadEndpoint;
 use Hn\McpServer\MCP\Tool\File\UploadFileTool;
 use Hn\McpServer\Service\FileUploadService;
+use Hn\McpServer\Tests\Functional\SiteCache;
 use TYPO3\CMS\Core\Core\Environment;
 use TYPO3\CMS\Core\Database\ConnectionPool;
 use TYPO3\CMS\Core\Http\ServerRequest;
@@ -52,6 +53,7 @@ class FileUploadEndpointTest extends FunctionalTestCase
         $siteDir = $this->instancePath . '/typo3conf/sites/test-site';
         GeneralUtility::mkdir_deep($siteDir);
         GeneralUtility::writeFile($siteDir . '/config.yaml', "rootPageId: 1\nbase: 'https://example.com/'\n", true);
+        SiteCache::flush();
 
         $this->setUpBackendUser(1);
     }
@@ -178,7 +180,7 @@ class FileUploadEndpointTest extends FunctionalTestCase
         $token = $this->createToken();
         GeneralUtility::makeInstance(ConnectionPool::class)
             ->getConnectionForTable('tx_mcpserver_upload_tokens')
-            ->update('tx_mcpserver_upload_tokens', ['expires' => time() - 10], []);
+            ->update('tx_mcpserver_upload_tokens', ['expires' => time() - 10], ['used' => 0]);
 
         $response = $this->dispatchUpload($token, $this->pngBytes(), ['fileName' => 'late.png']);
         $this->assertEquals(401, $response->getStatusCode());

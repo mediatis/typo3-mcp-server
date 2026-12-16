@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Hn\McpServer\Tests\Functional\Service;
 
 use Hn\McpServer\Service\LanguageService;
+use Hn\McpServer\Tests\Functional\SiteCache;
 use Symfony\Component\Yaml\Yaml;
 use TYPO3\CMS\Core\Configuration\SiteConfiguration;
 use TYPO3\CMS\Core\Utility\GeneralUtility;
@@ -107,6 +108,7 @@ class LanguageServiceTest extends FunctionalTestCase
         
         $yamlContent = Yaml::dump($siteConfiguration, 99, 2);
         GeneralUtility::writeFile($configPath . '/config.yaml', $yamlContent, true);
+        SiteCache::flush();
     }
 
     /**
@@ -268,6 +270,7 @@ class LanguageServiceTest extends FunctionalTestCase
         
         $yamlContent = Yaml::dump($siteConfiguration, 99, 2);
         GeneralUtility::writeFile($configPath . '/config.yaml', $yamlContent, true);
+        SiteCache::flush();
         
         // Re-initialize the service to pick up new site
         $newLanguageService = GeneralUtility::makeInstance(LanguageService::class, '_', true);

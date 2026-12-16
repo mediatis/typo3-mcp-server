@@ -88,7 +88,7 @@ composer require hn/typo3-mcp-server
 ```
 
 **Requirements:**
-- TYPO3 v13.4+
+- TYPO3 v12.4, v13.4 or v14.3
 - TYPO3 Workspaces extension (automatically installed as dependency)
 
 ### Configuration
@@ -124,7 +124,7 @@ point at the site's `frontendBase`, not at the JSON API, and `GetPage` should ac
 - **TYPO3 14 + EXT:headless 5:** works out of the box for the HTTP MCP endpoint, nothing to
   configure. EXT:headless only rewrites URLs during backend requests, so the deprecated stdio
   command (`mcp:server`) keeps handing out URLs on the site base.
-- **TYPO3 13 + EXT:headless 4:** add this listener to your site package:
+- **TYPO3 12 or 13 + EXT:headless 4:** add this listener to your site package:
 
 ```php
 <?php
@@ -158,7 +158,7 @@ final class HeadlessRecordUrlListener
 
 The attribute registers the listener when the site package's `Configuration/Services.yaml`
 autoconfigures its classes (`_defaults: autoconfigure: true` plus a `resource: '../Classes/*'`
-entry). Without that, register it explicitly:
+entry). Without that, and always on TYPO3 12, register it explicitly:
 
 ```yaml
 services:

@@ -5,14 +5,13 @@ declare(strict_types=1);
 namespace Hn\McpServer\Service;
 
 use Doctrine\DBAL\ArrayParameterType;
+use Hn\McpServer\Compatibility\TableSchema;
 use Hn\McpServer\Event\AfterSchemaLoadEvent;
 use Psr\EventDispatcher\EventDispatcherInterface;
 use TYPO3\CMS\Backend\Utility\BackendUtility;
 use TYPO3\CMS\Core\Authentication\BackendUserAuthentication;
 use TYPO3\CMS\Core\Configuration\ExtensionConfiguration;
 use TYPO3\CMS\Core\Database\Query\QueryHelper;
-use TYPO3\CMS\Core\Schema\Capability\TcaSchemaCapability;
-use TYPO3\CMS\Core\Schema\TcaSchemaFactory;
 use TYPO3\CMS\Core\Site\SiteFinder;
 use TYPO3\CMS\Core\SingletonInterface;
 use TYPO3\CMS\Core\Utility\GeneralUtility;
@@ -26,7 +25,6 @@ class TableAccessService implements SingletonInterface
 {
     protected ?BackendUserAuthentication $backendUser = null;
     protected WorkspaceContextService $workspaceContextService;
-    protected TcaSchemaFactory $tcaSchemaFactory;
     protected ?array $additionalReadOnlyTables = null;
     protected ?array $additionalStandaloneTables = null;
     protected ?array $allowedTables = null;
@@ -36,7 +34,6 @@ class TableAccessService implements SingletonInterface
     public function __construct()
     {
         $this->workspaceContextService = GeneralUtility::makeInstance(WorkspaceContextService::class);
-        $this->tcaSchemaFactory = GeneralUtility::makeInstance(TcaSchemaFactory::class);
     }
 
     /**
@@ -269,8 +266,7 @@ class TableAccessService implements SingletonInterface
         
         // Check workspace capability. Workspace-capable tables are the default set.
         // Non-workspace tables are only accessible if explicitly configured as additional read-only tables.
-        $info['workspace_capable'] = $this->tcaSchemaFactory->has($table)
-            && $this->tcaSchemaFactory->get($table)->hasCapability(TcaSchemaCapability::Workspace);
+        $info['workspace_capable'] = TableSchema::isWorkspaceAware($table);
         $isAdditionalReadOnly = in_array($table, $this->getAdditionalReadOnlyTables(), true);
         if (!$info['workspace_capable'] && !$isAdditionalReadOnly) {
             $info['reasons'][] = 'Table is not workspace-capable';
@@ -362,80 +358,33 @@ class TableAccessService implements SingletonInterface
         $this->validateTableAccess($table);
 
         // Check if schema exists for this table
-        if (!$this->tcaSchemaFactory->has($table)) {
+        if (!TableSchema::exists($table)) {
             return [];
         }
-
-        $schema = $this->tcaSchemaFactory->get($table);
-        $fields = [];
 
         // Foreign type notation (e.g. "uid_local:type" on sys_file_reference) derives
         // the record type from a related record at runtime, so there is no local type
         // column the LLM can choose. Each "type" maps to a different palette
         // (basicoverlayPalette vs imageoverlayPalette etc.); restricting to one would
         // hide fields like `alternative` or `crop` even though they are writable for
-        // any type. Build the union of all sub-schemas' fields so the schema reflects
+        // any type. Build the union of all types' fields so the schema reflects
         // every showitem-listed column across types — and naturally excludes plumbing
         // columns (uid_foreign, tablenames, fieldname, sorting_foreign) that no
         // showitem references.
-        $rawTypeField = $GLOBALS['TCA'][$table]['ctrl']['type'] ?? null;
-        $usesForeignTypeNotation = is_string($rawTypeField) && str_contains($rawTypeField, ':');
-        if ($usesForeignTypeNotation) {
-            $subSchemata = $schema->getSubSchemata();
-            if (count($subSchemata) > 0) {
-                foreach ($subSchemata as $subSchema) {
-                    foreach ($subSchema->getFields() as $field) {
-                        $fieldName = $field->getName();
-                        if (!isset($fields[$fieldName])) {
-                            $fields[$fieldName] = $field->getConfiguration();
-                        }
-                    }
-                }
-            } else {
-                // Defensive fallback: a foreign-type-notation table without any
-                // sub-schemas defined would otherwise return an empty list.
-                foreach ($schema->getFields() as $field) {
-                    $fields[$field->getName()] = $field->getConfiguration();
-                }
-            }
-        } elseif ($type !== '' && $schema->hasSubSchema($type)) {
-            $subSchema = $schema->getSubSchema($type);
-
-            // Get fields from the sub-schema
-            foreach ($subSchema->getFields() as $field) {
-                $fieldName = $field->getName();
-                $fields[$fieldName] = $field->getConfiguration();
-            }
+        $typeField = $GLOBALS['TCA'][$table]['ctrl']['type'] ?? null;
+        if (is_string($typeField) && str_contains($typeField, ':')) {
+            $fields = TableSchema::getFieldsOfAllTypes($table);
         } else {
-            // No specific type or type doesn't exist - use main schema
-            // Try to fall back to a reasonable default type
-            if ($type === '' && $schema->supportsSubSchema()) {
-                // Get the default type from TCA configuration
-                $tca = $GLOBALS['TCA'][$table] ?? [];
-                $defaultType = $tca['columns'][$schema->getSubSchemaTypeInformation()->getFieldName()]['config']['default'] ?? '';
-                
-                if ((string)$defaultType !== '' && $schema->hasSubSchema((string)$defaultType)) {
-                    $subSchema = $schema->getSubSchema((string)$defaultType);
-                    foreach ($subSchema->getFields() as $field) {
-                        $fieldName = $field->getName();
-                        $fields[$fieldName] = $field->getConfiguration();
-                    }
-                } else {
-                    // No reasonable default found, use all main schema fields
-                    foreach ($schema->getFields() as $field) {
-                        $fieldName = $field->getName();
-                        $fields[$fieldName] = $field->getConfiguration();
-                    }
-                }
-            } else {
-                // Use main schema fields
-                foreach ($schema->getFields() as $field) {
-                    $fieldName = $field->getName();
-                    $fields[$fieldName] = $field->getConfiguration();
-                }
+            $effectiveType = $type;
+            if ($type === '' && is_string($typeField)) {
+                // No specific type: fall back to the default type of the TCA
+                $effectiveType = (string)($GLOBALS['TCA'][$table]['columns'][$typeField]['config']['default'] ?? '');
             }
+            $fields = $effectiveType !== '' ? TableSchema::getFieldsOfType($table, $effectiveType) : null;
         }
-        
+        // No type given or unknown type: use all fields of the table
+        $fields ??= TableSchema::getFields($table);
+
         // Plugins in TYPO3 14 use CType directly and may have FlexForm data
         // structures keyed by their CType. Ensure the FlexForm field is
         // exposed even if it is not listed explicitly in the sub-schema's

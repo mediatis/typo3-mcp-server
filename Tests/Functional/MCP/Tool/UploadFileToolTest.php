@@ -11,6 +11,7 @@ use GuzzleHttp\Psr7\Response;
 use Hn\McpServer\MCP\Tool\File\UploadFileTool;
 use Hn\McpServer\Service\SiteInformationService;
 use Hn\McpServer\Tests\Functional\Fixtures\ThrowingOnlineMediaHelper;
+use Hn\McpServer\Tests\Functional\SiteCache;
 use PHPUnit\Framework\Attributes\DataProvider;
 use TYPO3\CMS\Core\Authentication\BackendUserAuthentication;
 use TYPO3\CMS\Core\Http\NormalizedParams;
@@ -73,6 +74,7 @@ class UploadFileToolTest extends FunctionalTestCase
         $siteDir = $this->instancePath . '/typo3conf/sites/test-site';
         GeneralUtility::mkdir_deep($siteDir);
         GeneralUtility::writeFile($siteDir . '/config.yaml', "rootPageId: 1\nbase: 'https://example.com/'\n", true);
+        SiteCache::flush();
 
         $this->setUpBackendUser(1);
     }
@@ -267,7 +269,12 @@ class UploadFileToolTest extends FunctionalTestCase
             'REQUEST_URI' => '/subdir/mcp',
         ];
         $request = new ServerRequest(new Uri('https://example.com/subdir/mcp'), 'POST', null, [], $serverParams);
-        $request = $request->withAttribute('normalizedParams', NormalizedParams::createFromRequest($request));
+        $request = $request->withAttribute('normalizedParams', new NormalizedParams(
+            $serverParams,
+            $GLOBALS['TYPO3_CONF_VARS']['SYS'],
+            Environment::getPublicPath() . '/index.php',
+            Environment::getPublicPath()
+        ));
 
         $siteInformation = GeneralUtility::makeInstance(SiteInformationService::class);
         $siteInformation->setCurrentRequest($request);

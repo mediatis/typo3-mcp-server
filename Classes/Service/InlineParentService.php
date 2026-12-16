@@ -6,13 +6,12 @@ namespace Hn\McpServer\Service;
 
 use Doctrine\DBAL\ArrayParameterType;
 use Doctrine\DBAL\ParameterType;
+use Hn\McpServer\Compatibility\CoreApi;
+use Hn\McpServer\Compatibility\TableSchema;
 use TYPO3\CMS\Backend\Utility\BackendUtility;
 use TYPO3\CMS\Core\Database\ConnectionPool;
 use TYPO3\CMS\Core\Database\Query\Restriction\DeletedRestriction;
-use TYPO3\CMS\Core\Database\ReferenceIndex;
 use TYPO3\CMS\Core\DataHandling\DataHandler;
-use TYPO3\CMS\Core\Schema\Capability\TcaSchemaCapability;
-use TYPO3\CMS\Core\Schema\TcaSchemaFactory;
 use TYPO3\CMS\Core\Utility\GeneralUtility;
 
 /**
@@ -148,7 +147,7 @@ class InlineParentService
      */
     protected function updateReferenceIndex(string $table, int $uid): void
     {
-        if (!$this->isWorkspaceAware($table)) {
+        if (!TableSchema::isWorkspaceAware($table)) {
             return;
         }
 
@@ -166,15 +165,7 @@ class InlineParentService
             }
         }
 
-        GeneralUtility::makeInstance(ReferenceIndex::class)
-            ->updateRefIndexTable($table, (int)$row['uid'], false, $workspaceId);
-    }
-
-    protected function isWorkspaceAware(string $table): bool
-    {
-        $schemaFactory = GeneralUtility::makeInstance(TcaSchemaFactory::class);
-        return $schemaFactory->has($table)
-            && $schemaFactory->get($table)->hasCapability(TcaSchemaCapability::Workspace);
+        CoreApi::updateReferenceIndex($table, (int)$row['uid'], $workspaceId);
     }
 
     /**
@@ -186,7 +177,7 @@ class InlineParentService
         $workspaceId = $this->getWorkspaceId();
         $backendUser = $GLOBALS['BE_USER'];
 
-        if (!$this->isWorkspaceAware($table) || !$backendUser->check('tables_modify', $table)) {
+        if (!TableSchema::isWorkspaceAware($table) || !$backendUser->check('tables_modify', $table)) {
             return;
         }
 
@@ -329,7 +320,6 @@ class InlineParentService
             return $this->relations;
         }
 
-        $schemaFactory = GeneralUtility::makeInstance(TcaSchemaFactory::class);
         $this->relations = [];
         foreach ($GLOBALS['TCA'] ?? [] as $parentTable => $tableConfig) {
             foreach ($tableConfig['columns'] ?? [] as $column) {
@@ -346,7 +336,7 @@ class InlineParentService
                 }
                 // Only workspace-aware children carry the t3ver_* columns queried above
                 // (and only they get versioned along with the parent).
-                if (!$schemaFactory->has($childTable) || !$schemaFactory->get($childTable)->hasCapability(TcaSchemaCapability::Workspace)) {
+                if (!TableSchema::isWorkspaceAware($childTable)) {
                     continue;
                 }
                 $this->relations[] = [
